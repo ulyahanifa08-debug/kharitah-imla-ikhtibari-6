@@ -357,4 +357,89 @@ with tab_pg:
         jawaban_pg = {}
         for soal in SOAL_PG_BAB6:
             st.markdown(f'<div class="mcq-card"><strong>{soal["pertanyaan"]}</strong></div>', unsafe_allow_html=True)
-            jawaban_pg[soal["
+            jawaban_pg[soal["id"]] = st.radio(
+                f"Pilihan {soal['id']}",
+                soal["opsi"],
+                key=f"radio_{soal['id']}",
+                label_visibility="collapsed",
+                horizontal=True,
+            )
+        cek_pg = st.form_submit_button("✅ Periksa & Simpan PG", type="primary", use_container_width=True)
+
+    if cek_pg:
+        benar = 0
+        total = len(SOAL_PG_BAB6)
+        detail_jawaban = []
+
+        for soal in SOAL_PG_BAB6:
+            pilihan = jawaban_pg[soal["id"]]
+            is_ok = pilihan == soal["jawaban"]
+            if is_ok:
+                benar += 1
+                st.success(f"{soal['pertanyaan']} — Benar: **{pilihan}**")
+            else:
+                st.error(f"{soal['pertanyaan']} — Jawabanmu: `{pilihan}` | Benar: **{soal['jawaban']}**")
+            st.caption(f"Pembahasan: {soal['penjelasan']}")
+            detail_jawaban.append(f"{soal['id']}:{pilihan}({'OK' if is_ok else 'ERR'})")
+
+        persen_pg = (benar / total) * 100 if total else 0
+        st.info(f"Skor Pilihan Ganda: **{benar} / {total}** (**{persen_pg:.1f}%**)")
+
+        ok, msg = simpan_gsheet(
+            {
+                "jenis": "PG Bab 6 (ة / ت / هـ)",
+                "identitas": identitas_pg.strip(),
+                "mustawa": "Pilihan Ganda Jebakan",
+                "skor": round(persen_pg, 1),
+                "jawaban": " | ".join(detail_jawaban),
+                "ringkasan": f"{benar}/{total} benar",
+            }
+        )
+        st.caption(f"{'📁' if ok else 'ℹ️'} {msg}")
+
+with tab_admin:
+    st.markdown("### Rekap Nilai Ikhtibari (Bab 6)")
+    expected_pass = get_secret("ADMIN_PASSWORD", get_secret("GSHEET_TOKEN", "kharitah-imla-ikhtibari-6"))
+    pwd = st.text_input("Password Admin:", type="password")
+
+    if pwd == expected_pass:
+        if st.button("🔄 Refresh Data"):
+            st.session_state.pop("df_ikhtibari_bab6", None)
+
+        if "df_ikhtibari_bab6" not in st.session_state:
+            ok, res = muat_gsheet()
+            if ok:
+                st.session_state.df_ikhtibari_bab6 = res
+            else:
+                st.session_state.df_ikhtibari_bab6 = None
+                st.error(res)
+
+        df = st.session_state.get("df_ikhtibari_bab6")
+        if isinstance(df, pd.DataFrame) and not df.empty:
+            view = df.copy()
+            skor_col = "Skor" if "Skor" in view.columns else ("skor" if "skor" in view.columns else None)
+            if skor_col:
+                view["Skor"] = pd.to_numeric(view[skor_col], errors="coerce").fillna(0)
+            else:
+                view["Skor"] = 0.0
+
+            benar_pct = view["Skor"].mean()
+            salah_pct = max(0.0, 100.0 - benar_pct)
+
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Total Masuk", len(view))
+            k2.metric("Rata-rata Benar", f"{benar_pct:.1f}%")
+            k3.metric("Rata-rata Salah", f"{salah_pct:.1f}%")
+
+            st.dataframe(view, use_container_width=True)
+            st.download_button(
+                "📥 Download CSV",
+                data=view.to_csv(index=False).encode("utf-8-sig"),
+                file_name="kharitah-imla-ikhtibari-6.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+        elif isinstance(df, pd.DataFrame):
+            st.info("Belum ada data masuk.")
+    elif pwd:
+        st.error("Password salah.")
