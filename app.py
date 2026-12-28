@@ -271,7 +271,7 @@ st.markdown(
     """
     <div class="hero-card">
       <div style="font-size:1.75rem;font-weight:700;color:#18332c;direction:rtl;text-align:right;">خَرِيطَةُ الْإِمْلَاءِ</div>
-      <div style="font-size:1.05rem;color:#3d6b5e;margin-top:4px;">الباب السادس: تاء التأنيث، هاء التأنيث، التاء المربوطة والمفتوحة — الإملاء الاختباري (Total ٤٠ درجة)</div>
+      <div style="font-size:1.05rem;color:#3d6b5e;margin-top:4px;">الباب السادس: تاء التأنيث، هاء التأنيث، التاء المربوطة والمفتوحة — الإملاء الاختباري (Anonim • Total ٤٠ درجة)</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -281,7 +281,7 @@ tab_ujian, tab_pg, tab_admin = st.tabs(["📝 Evaluasi Ikhtibari", "🎯 PG (ة 
 
 with tab_ujian:
     st.markdown(
-        '<div class="hint-bar"><strong>Petunjuk Ujian:</strong> Perhatikan soal di bawah, lalu sembunyikan saat menuliskan jawaban akhir agar melatih ketepatan ة / ت / هـ. Matikan <em>autocorrect</em> jika perlu.</div>',
+        '<div class="hint-bar"><strong>Mode Anonim:</strong> Tidak perlu mengisi nama atau NIM. Perhatikan soal di bawah, lalu sembunyikan saat menuliskan jawaban akhir agar melatih ketepatan ة / ت / هـ.</div>',
         unsafe_allow_html=True,
     )
 
@@ -305,7 +305,6 @@ with tab_ujian:
         st.info("Soal disembunyikan. Silakan tulis jawaban evaluasi pada kolom di bawah.")
 
     with st.form("form_ikhtibari_bab6"):
-        nama_nim = st.text_input("الاسم / الرقم الجامعي (Opsional):", placeholder="مثال: أحمد — 2310...")
         jawaban = st.text_area("اكتب إجابتك هنا / Jawaban Ikhtibari:", height=210, placeholder="اكتب هنا...")
         kirim = st.form_submit_button("✅ Kirim & Nilai Evaluasi", type="primary", use_container_width=True)
 
@@ -335,7 +334,7 @@ with tab_ujian:
                     ok, msg = simpan_gsheet(
                         {
                             "jenis": "Imla Ikhtibari - Bab 6 (Ta & Ha Ta'nits)",
-                            "identitas": nama_nim.strip(),
+                            "identitas": "Anonim",
                             "mustawa": mustawa,
                             "skor": round(persen, 1),
                             "jawaban": jawaban.strip(),
@@ -348,12 +347,11 @@ with tab_ujian:
 
 with tab_pg:
     st.markdown(
-        '<div class="hint-bar"><strong>Latihan Jebakan (ة / ت / هـ):</strong> Pilih bentuk penulisan yang paling tepat sesuai kaidah <em>rasm</em> Bab 6, lalu kirim untuk melihat skor dan pembahasan.</div>',
+        '<div class="hint-bar"><strong>Mode Anonim — Latihan Jebakan (ة / ت / هـ):</strong> Pilih bentuk penulisan yang paling tepat sesuai kaidah <em>rasm</em> Bab 6, lalu kirim untuk melihat skor dan pembahasan.</div>',
         unsafe_allow_html=True,
     )
 
     with st.form("form_pg_bab6"):
-        identitas_pg = st.text_input("الاسم / الرقم الجامعي (Opsional):", key="pg_identitas", placeholder="مثال: عائشة — 2310...")
         jawaban_pg = {}
         for soal in SOAL_PG_BAB6:
             st.markdown(f'<div class="mcq-card"><strong>{soal["pertanyaan"]}</strong></div>', unsafe_allow_html=True)
@@ -388,7 +386,7 @@ with tab_pg:
         ok, msg = simpan_gsheet(
             {
                 "jenis": "PG Bab 6 (ة / ت / هـ)",
-                "identitas": identitas_pg.strip(),
+                "identitas": "Anonim",
                 "mustawa": "Pilihan Ganda Jebakan",
                 "skor": round(persen_pg, 1),
                 "jawaban": " | ".join(detail_jawaban),
